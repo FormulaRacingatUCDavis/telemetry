@@ -5,6 +5,11 @@ services:
       dockerfile: Dockerfile
 
     network_mode: host
+    restart: unless-stopped
+
+    depends_on:
+      mosquitto:
+        condition: service_healthy
 
     cap_add:
       - NET_ADMIN
@@ -47,6 +52,14 @@ services:
 
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+    healthcheck:
+      test: ["CMD", "mosquitto_pub", "-h", "localhost", "-t", "healthcheck", "-m", "ok"]
+      interval: 30s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+      start_interval: 1s
 
   node-red:
     build:
