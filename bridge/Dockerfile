@@ -8,9 +8,10 @@ RUN apt-get update && \
 
 WORKDIR /app
 
-COPY . .
+COPY bridge/ bridge/
+COPY shared/libs/c/ shared/libs/c/
 
-RUN cmake -S . -B build \
+RUN cmake -S bridge -B build \
     -DCMAKE_BUILD_TYPE=Release
 
 RUN cmake --build build -j$(nproc)
@@ -20,6 +21,6 @@ FROM ubuntu:24.04
 
 WORKDIR /app
 
-COPY --from=builder /app/build/emeter-gateway ./emeter-gateway
+COPY --from=builder /app/build/bridge ./bridge
 
-CMD ["./emeter-gateway"]
+CMD ["./bridge"]

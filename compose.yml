@@ -1,8 +1,8 @@
 services:
   daq:
     build:
-      context: ./daq
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: daq/Dockerfile
 
     network_mode: host
     restart: unless-stopped
@@ -77,8 +77,7 @@ services:
       - ./scripts:/app/scripts
       - ./data:/app/data
 
-  emeter-gateway:
+  bridge:
     build:
-      context: ./emeter-gateway
-    network_mode: host
-    restart: unless-stopped
+      context: .
+      dockerfile: bridge/Dockerfile

@@ -21,9 +21,10 @@ RUN git clone https://github.com/microsoft/vcpkg.git /opt/vcpkg && \
 
 ENV VCPKG_ROOT=/opt/vcpkg
 
-COPY . .
+COPY daq/ daq/
+COPY shared/libs/c/ shared/libs/c/
 
-RUN cmake -S . -B build \
+RUN cmake -S daq -B build \
     -DCMAKE_TOOLCHAIN_FILE=/opt/vcpkg/scripts/buildsystems/vcpkg.cmake \
     -DCMAKE_BUILD_TYPE=Release
 

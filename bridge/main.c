@@ -7,9 +7,12 @@
 #include <string.h>
 #include <stdio.h>
 
+#include "cm200_db.h"
+#include "fe13_db.h"
+
 int main()
 {
-        printf("Running emeter-gateway...\n");
+        printf("Running CAN bridge...\n");
         fflush(stdout);
 
         // Create socket
@@ -33,7 +36,6 @@ int main()
 
         // Read CAN messages
         struct can_frame frame;
-
         while (1)
         {
                 ssize_t nbytes = read(s, &frame, sizeof(frame));
