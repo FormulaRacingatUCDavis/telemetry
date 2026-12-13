@@ -1,28 +1,26 @@
-import shutil
 import can
 import cantools
 import os
 from pathlib import Path
-from .settings import settings
-
+from ..core.settings import settings
 import pandas as pd
 
-class CANHelper:
-    """
-    Handles any analysis or retrieval relating to CAN data
-    """
+class Analyzer:
     def __init__(self):
-        dbc_dir = Path(settings.dbc_dir)
-
+        """
+        Decodes CANDump logs and handles data preprocessing
+        """
+        self.data = None
         self.dbs = []
-        for dbc_path in dbc_dir.glob("*.dbc"):
+        self.failed = set() # Change to DataFrame
+
+        for dbc_path in Path(settings.DBC_DIR).glob("*.dbc"):
             self.dbs.append(cantools.db.load_file(dbc_path))
 
-    def process_candump(self, path: str):
-        decoded_msgs = []
+    def decode(self, path: str):
+        messages = []
         signals = set()
-        f_ids = set()
-        f_count = 0
+        failed = set()
 
         log = os.path.basename(path)
         print(f'[LOG PARSER] Parsing {log}...')
@@ -40,18 +38,16 @@ class CANHelper:
 
                 if message is None:
                     print(f'[LOG PARSER] >> Unrecognized ID {msg.arbitration_id:X} at timestamp: {msg.timestamp}')
-                    f_ids.add(msg.arbitration_id)
-                    f_count += 1
+                    failed.add(msg.arbitration_id)
                     continue
 
                 try:
                     decoded = message.decode(msg.data)
                 except (ValueError, cantools.database.DecodeError) as e:
                     print(f'[LOG PARSER] >> Failed to decode {msg.arbitration_id:X}: {e}')
-                    f_count += 1
                     continue
 
-                decoded_msgs.append((
+                messages.append((
                     msg.timestamp,
                     message.senders[0] if message.senders else "Unknown",
                     f'{msg.arbitration_id:X}',
@@ -65,7 +61,7 @@ class CANHelper:
         signals_list = sorted(signals)
         data = []
 
-        for timestamp, source, id, msg_name, decoded in decoded_msgs:
+        for timestamp, source, id, msg_name, decoded in messages:
             msg = {
                 "Timestamp [s]": timestamp,
                 "Source": source,
@@ -75,16 +71,4 @@ class CANHelper:
             msg.update(decoded)
             data.append(msg)
 
-        df = pd.DataFrame(
-            data,
-            columns = ["Timestamp [s]", "Source", "ID", "Message"] + signals_list
-        )
-
-        df.to_csv(os.path.join(settings.can_processed_path, Path(log).with_suffix('.csv')).replace('candump', 'FE14'), index=False)
-        # Generate PDF report
-        
-        print(f'[LOG PARSER] >> Total failed rows: {f_count}')
-        shutil.move(path, os.path.join(settings.can_raw_path, log))
-
-    def generate_report(self, df):
-        pass
+        self.data = pd.DataFrame(data, columns = ["Timestamp [s]", "Source", "ID", "Message"] + signals_list)
