@@ -76,3 +76,9 @@ services:
       - ./node-red:/data
       - ./scripts:/app/scripts
       - ./data:/app/data
+
+  emeter-gateway:
+    build:
+      context: ./emeter-gateway
+    network_mode: host
+    restart: unless-stopped
