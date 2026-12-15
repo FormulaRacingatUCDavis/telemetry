@@ -81,3 +81,14 @@ services:
     build:
       context: .
       dockerfile: bridge/Dockerfile
+
+    network_mode: host
+    restart: unless-stopped
+
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+
+    environment:
+      PCAN_INTERFACE: ${PCAN_INTERFACE}
+      ECAN_INTERFACE: ${ECAN_INTERFACE}

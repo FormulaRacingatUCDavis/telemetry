@@ -6,61 +6,51 @@
 #include <unistd.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-#include "cm200_db.h"
-#include "fe13_db.h"
+int can_s(const char* if_name);
 
 int main()
 {
         printf("Running CAN bridge...\n");
         fflush(stdout);
 
-        // Create socket
+        int s1 = can_s(getenv("PCAN_INTERFACE"));
+        int s2 = can_s(getenv("ECAN_INTERFACE"));
+
+        struct can_filter rfilter[3];
+
+        rfilter[0].can_id   = 0x60d;
+        rfilter[0].can_mask = CAN_SFF_MASK;
+
+        rfilter[1].can_id   = 0x30d;
+        rfilter[1].can_mask = CAN_SFF_MASK;
+
+        rfilter[2].can_id   = 0x30e;
+        rfilter[2].can_mask = CAN_SFF_MASK;
+
+        setsockopt(s1, SOL_CAN_RAW, CAN_RAW_FILTER, &rfilter, sizeof(rfilter));
+
+        struct can_frame frame;
+        while (1)
+        {
+                ssize_t nbytes = read(s1, &frame, sizeof(frame));
+                nbytes = write(s2, &frame, sizeof(struct can_frame));
+        }
+}
+
+int can_s(const char* if_name)
+{
         int s;
         struct sockaddr_can addr;
         struct ifreq ifr;
         s = socket(PF_CAN, SOCK_RAW, CAN_RAW);
 
-        // Bind socket to CAN interface
-        strcpy(ifr.ifr_name, "vcan0" );
+        strcpy(ifr.ifr_name, if_name);
         ioctl(s, SIOCGIFINDEX, &ifr);
         addr.can_family = AF_CAN;
         addr.can_ifindex = ifr.ifr_ifindex;
         bind(s, (struct sockaddr *)&addr, sizeof(addr));
 
-        // Filter CAN messages
-        struct can_filter rfilter[1];
-        rfilter[0].can_id   = 0x123;
-        rfilter[0].can_mask = CAN_SFF_MASK;
-        setsockopt(s, SOL_CAN_RAW, CAN_RAW_FILTER, &rfilter, sizeof(rfilter));
-
-        // Read CAN messages
-        struct can_frame frame;
-        while (1)
-        {
-                ssize_t nbytes = read(s, &frame, sizeof(frame));
-
-                if (nbytes < 0)
-                {
-                        perror("read");
-                        close(s);
-                        return 1;
-                }
-
-                if (nbytes != sizeof(frame)) {
-                fprintf(stderr, "Incomplete CAN frame\n");
-                continue;
-                }
-
-                printf("Received CAN message: ID=0x%03X, DLC=%u, Data=",
-                frame.can_id & CAN_SFF_MASK, frame.len);
-
-                for (int i = 0; i < frame.len; i++)
-                {
-                        printf("%02X ", frame.data[i]);
-                }
-
-                printf("\n");
-                fflush(stdout);
-        }
+        return s;
 }
