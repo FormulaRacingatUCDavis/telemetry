@@ -9,9 +9,14 @@ class Settings(BaseSettings):
 
     DBC_DIR: str
 
+    PCAN_INTERFACE: str
+    TCAN_INTERFACE: str
+    ECAN_INTERFACE: str
+
     model_config = SettingsConfigDict(
         env_file=".env",
-        env_file_encoding="utf-8"
+        env_file_encoding="utf-8",
+        extra="ignore"
     )
 
 settings = Settings()

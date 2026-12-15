@@ -1,7 +1,19 @@
-def report_html(template, figs):
+from pathlib import Path
+from jinja2 import Environment, FileSystemLoader
+
+env = Environment(
+    loader=FileSystemLoader(
+        Path(__file__).parent / "templates"
+    ),
+    autoescape=True
+)
+
+def report_html(figs):
     """
-    Interactive HTML report
+    Generate interactive HTML report.
     """
+    template = env.get_template("report.html")
+
     plots = []
     for i, fig in enumerate(figs):
         plots.append(
