@@ -68,8 +68,8 @@ namespace dashboard
         return m_motortemp;
     }
 
-    double Variables::accum_power() {
-        return m_accum_power;
+    double Variables::accumpower() {
+        return m_accumpower;
     }
 
     int Variables::overtake() {
@@ -84,12 +84,28 @@ namespace dashboard
         return m_launchcontrol;
     }
 
-    int Variables::whichPopupVisible() {
-        return m_whichPopupVisible;
+    bool Variables::torquelimitPopupVisible() {
+        return m_torquelimitPopupVisible;
+    }
+
+    bool Variables::launchcontrolPopupVisible() {
+        return m_launchcontrolPopupVisible;
+    }
+
+    bool Variables::faultPopupVisible() {
+        return m_faultPopupVisible;
     }
 
     QString Variables::dashboardpage() {
         return m_dashboardpage;
+    }
+
+    bool Variables::loggerindicator() {
+        return m_loggerindicator;
+    }
+
+    bool Variables::errormode() {
+        return m_errormode;
     }
 /* LAPTIME TO ADD
     double Variables::curr_lap_time() {
@@ -114,98 +130,159 @@ namespace dashboard
     }
 
     void Variables::setvehiclestate(int state, bool bms) {
-        if (bms == false) {
-            if (state == 0) {
-                m_vehiclestate = "LV";
-                m_vehiclestate_color = green;
-            } else if (state == 1) {
-                m_vehiclestate = "PRECHARGE";
-                m_vehiclestate_color = green;
-            } else if (state == 2) {
-                m_vehiclestate = "HV";
-                m_vehiclestate_color = green;
-            } else if (state == 3) {
-                m_vehiclestate = "DRIVE";
-                m_vehiclestate_color = green;
-            } else if (state == 5) {
-                m_vehiclestate = "STARTUP";
-                m_vehiclestate_color = green;
-            } else if (state == 129) {
-                m_vehiclestate = "DRV FRM LV";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 130) {
-                m_vehiclestate = "PRE TM OUT";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 131) {
-                m_vehiclestate = "BR NOT PRS";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 132) {
-                m_vehiclestate = "HV OFF DRV";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 133) {
-                m_vehiclestate = "SNSR DSCRP";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 134) {
-                m_vehiclestate = "BSPD TRIPD";
-                m_vehiclestate_color = yellow;
-                showEventPopUp(0);
-            } else if (state == 135) {
-                m_vehiclestate = "SHTDWN OPN";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 136) {
-                m_vehiclestate = "UNCALIBRTD";
-                m_vehiclestate_color = yellow;
-                showEventPopUp(0);
-            } else if (state == 137) {
-                m_vehiclestate = "HARD BSPD";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 138) {
-                m_vehiclestate = "MC FAULT";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
+        if (state == prevstate) {
+            return;
+        }
+
+        m_errormode = false;
+
+        if (bms == false && !bms_error) {
+            switch (state) {
+                case 0:
+                    m_vehiclestate = "LV";
+                    m_vehiclestate_color = green;
+                    hidePopup(0); 
+                    break;
+                case 1:
+                    m_vehiclestate = "PRECHARGE";
+                    m_vehiclestate_color = green;
+                    hidePopup(0);
+                    break;
+                case 2:
+                    m_vehiclestate = "HV";
+                    m_vehiclestate_color = green;
+                    hidePopup(0);
+                    break;
+                case 3:
+                    m_vehiclestate = "DRIVE";
+                    m_vehiclestate_color = green;
+                    hidePopup(0);
+                    break;
+                case 5:
+                    m_vehiclestate = "STARTUP";
+                    m_vehiclestate_color = green;
+                    hidePopup(0);
+                    break;
+                case 129:
+                    m_vehiclestate = "DRV FRM LV";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 130:
+                    m_vehiclestate = "PRE TM OUT";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 131:
+                    m_vehiclestate = "BR NOT PRS";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 132:
+                    m_vehiclestate = "HV OFF DRV";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 133:
+                    m_vehiclestate = "SNSR DSCRP";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 134:
+                    m_vehiclestate = "BSPD TRIPD";
+                    m_vehiclestate_color = yellow;
+                    showEventPopUp(0);
+                    break;
+                case 135:
+                    m_vehiclestate = "SHTDWN OPN";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 136:
+                    m_vehiclestate = "UNCALIBRTD";
+                    m_vehiclestate_color = yellow;
+                    showEventPopUp(0);
+                    break;
+                case 137:
+                    m_vehiclestate = "HARD BSPD";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 138:
+                    m_vehiclestate = "MC FAULT";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                default:
+                    std::cout << "bms false" << state << std::endl;
+                    m_vehiclestate = "YO WTF?";
+                    m_vehiclestate_color = red;
+                    m_errormode = true;
+                    showEventPopUp(0);
+                    break;
             }
         }
         if (bms == true) {
-            if (state == 2) {
-                m_vehiclestate = "BMS TEMP OVER";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 4) {
-                m_vehiclestate = "BMS TEMP UNDER";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 8) {
-                m_vehiclestate = "OVERVOLT";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 16) {
-                m_vehiclestate = "UNDERVOLT";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 32) {
-                m_vehiclestate = "OPEN WIRE";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 64) {
-                m_vehiclestate = "MISMATCH";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
-            } else if (state == 128) {
-                m_vehiclestate = "SPI FAULT";
-                m_vehiclestate_color = red;
-                showEventPopUp(0);
+            if (state == 0) {
+                if (bms_error) {
+                    bms_error = false;
+
+                } else {
+                return;
+                }
+
+            }
+            bms_error = true;
+        
+            switch (state) {
+                case 2:
+                    m_vehiclestate = "BMS TEMP OVER";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 4:
+                    m_vehiclestate = "BMS TEMP UNDER";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 8:
+                    m_vehiclestate = "OVERVOLT";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 16:
+                    m_vehiclestate = "UNDERVOLT";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 32:
+                    m_vehiclestate = "OPEN WIRE";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 64:
+                    m_vehiclestate = "MISMATCH";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                case 128:
+                    m_vehiclestate = "SPI FAULT";
+                    m_vehiclestate_color = red;
+                    showEventPopUp(0);
+                    break;
+                default:
+                    std::cout << "bms true" << state << std::endl;
+                    m_vehiclestate = "YO WTF?";
+                    m_vehiclestate_color = red;
+                    m_errormode = true;
+                    showEventPopUp(0);
+                    break;
             }
         }
-
+        prevstate = state;
         emit vehiclestateChanged();
         emit vehiclestate_colorChanged();
+        emit errormodeChanged();
     }
 
     void Variables::setsoc(int charge) {
@@ -255,146 +332,222 @@ namespace dashboard
     }
 
     void Variables::setmcfault(uint32_t fault, bool post) {
-        QString qfault = "";
+        if (fault == prevfault) {
+            return;
+        }
+
+        m_errormode = false;
 
         if (post) {
-            if (fault == (uint32_t) pow(2, 0)) {
-                qfault = "Hardware Gate/Desaturation";
-            } else if (fault == (uint32_t) pow(2, 1)) {
-                qfault = "HW Overcurrent";
-            } else if (fault == (uint32_t) pow(2, 2)) {
-                qfault = "Accelerator Shorted";
-            } else if (fault == (uint32_t) pow(2, 3)) {
-                qfault = "Accelerator Open";
-            } else if (fault == (uint32_t) pow(2, 4)) {
-                qfault = "Curr Sensor Lo";
-            } else if (fault == (uint32_t) pow(2, 5)) {
-                qfault = "Curr Sensor Hi";
-            } else if (fault == (uint32_t) pow(2, 6)) {
-                qfault = "Module Temp Lo";
-            } else if (fault == (uint32_t) pow(2, 7)) {
-                qfault = "Module Temp Hi";
-            } else if (fault == (uint32_t) pow(2, 8)) {
-                qfault = "Ctrl PCB Temp Lo";
-            } else if (fault == (uint32_t) pow(2, 9)) {
-                qfault = "Ctrl PCB Temp Hi";
-            } else if (fault == (uint32_t) pow(2, 10)) {
-                qfault = "Gate Drive PCB Temp Low";
-            } else if (fault == (uint32_t) pow(2, 11)) {
-                qfault = "Gate Drive PCB Temp Hi";
-            } else if (fault == (uint32_t) pow(2, 12)) {
-                qfault = "5V Sense Volt Lo";
-            } else if (fault == (uint32_t) pow(2, 13)) {
-                qfault = "5V Sense Volt Hi";
-            } else if (fault == (uint32_t) pow(2, 14)) {
-                qfault = "12V Sense Volt Lo";
-            } else if (fault == (uint32_t) pow(2, 15)) {
-                qfault = "12V Sense Volt Hi";
-            } else if (fault == (uint32_t) pow(2, 16)) {
-                qfault = "2.5V Sense Volt Lo";
-            } else if (fault == (uint32_t) pow(2, 17)) {
-                qfault = "2.5V Sense Volt Hi";
-            } else if (fault == (uint32_t) pow(2, 18)) {
-                qfault = "1.5V Sense Volt Lo";
-            } else if (fault == (uint32_t) pow(2, 19)) {
-                qfault = "1.5V Sense Volt Hi";
-            } else if (fault == (uint32_t) pow(2, 20)) {
-                qfault = "DC Bus Volt Hi";
-            } else if (fault == (uint32_t) pow(2, 21)) {
-                qfault = "DC Bus Volt Lo";
-            } else if (fault == (uint32_t) pow(2, 22)) {
-                qfault = "Precharge Timeout";
-            } else if (fault == (uint32_t) pow(2, 23)) {
-                qfault = "Precharge Volt Fail";
-            } else if (fault == (uint32_t) pow(2, 24)) {
-                qfault = "EEPROM Checksum Invalid";
-            } else if (fault == (uint32_t) pow(2, 25)) {
-                qfault = "EEPROM Data Out of Range";
-            } else if (fault == (uint32_t) pow(2, 26)) {
-                qfault = "EEPROM Update Req";
-            } else if (fault == (uint32_t) pow(2, 27)) {
-                qfault = "Reserved";
-            } else if (fault == (uint32_t) pow(2, 28)) {
-                qfault = "Gate Drive Init";
-            } else if (fault == (uint32_t) pow(2, 29)) {
-                qfault = "Reserved";
-            } else if (fault == (uint32_t) pow(2, 30)) {
-                qfault = "Brake Shorted";
-            } else if (fault == (uint32_t) pow(2, 31)) {
-                qfault = "Brake Open";
+            switch (fault) {
+                case ((uint32_t) pow(2, 0)):
+                    m_mcfault = "Hardware Gate/Desaturation";
+                    break;
+                case ((uint32_t) pow(2, 1)):
+                    m_mcfault = "HW Overcurrent";
+                    break;
+                case ((uint32_t) pow(2, 2)):
+                    m_mcfault = "Accelerator Shorted";
+                    break;
+                case ((uint32_t) pow(2, 3)):
+                    m_mcfault = "Accelerator Open";
+                    break;
+                case ((uint32_t) pow(2, 4)):
+                    m_mcfault = "Curr Sensor Lo";
+                    break;
+                case ((uint32_t) pow(2, 5)):
+                    m_mcfault = "Curr Sensor Hi";
+                    break;
+                case ((uint32_t) pow(2, 6)):
+                    m_mcfault = "Module Temp Lo";
+                    break;
+                case ((uint32_t) pow(2, 7)):
+                    m_mcfault = "Module Temp Hi";
+                    break;
+                case ((uint32_t) pow(2, 8)):
+                    m_mcfault = "Ctrl PCB Temp Lo";
+                    break;
+                case ((uint32_t) pow(2, 9)):
+                    m_mcfault = "Ctrl PCB Temp Hi";
+                    break;
+                case ((uint32_t) pow(2, 10)):
+                    m_mcfault = "Gate Drive PCB Temp Low";
+                    break;
+                case ((uint32_t) pow(2, 11)):
+                    m_mcfault = "Gate Drive PCB Temp Hi";
+                    break;
+                case ((uint32_t) pow(2, 12)):
+                    m_mcfault = "5V Sense Volt Lo";
+                    break;
+                case ((uint32_t) pow(2, 13)):
+                    m_mcfault = "5V Sense Volt Hi";
+                    break;
+                case ((uint32_t) pow(2, 14)):
+                    m_mcfault = "12V Sense Volt Lo";
+                    break;
+                case ((uint32_t) pow(2, 15)):
+                    m_mcfault = "12V Sense Volt Hi";
+                    break;
+                case ((uint32_t) pow(2, 16)):
+                    m_mcfault = "2.5V Sense Volt Lo";
+                    break;
+                case ((uint32_t) pow(2, 17)):
+                    m_mcfault = "2.5V Sense Volt Hi";
+                    break;
+                case ((uint32_t) pow(2, 18)):
+                    m_mcfault = "1.5V Sense Volt Lo";
+                    break;
+                case ((uint32_t) pow(2, 19)):
+                    m_mcfault = "1.5V Sense Volt Hi";
+                    break;
+                case ((uint32_t) pow(2, 20)):
+                    m_mcfault = "DC Bus Volt Hi";
+                    break;
+                case ((uint32_t) pow(2, 21)):
+                    m_mcfault = "DC Bus Volt Lo";
+                    break;
+                case ((uint32_t) pow(2, 22)):
+                    m_mcfault = "Precharge Timeout";
+                    break;
+                case ((uint32_t) pow(2, 23)):
+                    m_mcfault = "Precharge Volt Fail";
+                    break;
+                case ((uint32_t) pow(2, 24)):
+                    m_mcfault = "EEPROM Checksum Invalid";
+                    break;
+                case ((uint32_t) pow(2, 25)):
+                    m_mcfault = "EEPROM Data Out of Range";
+                    break;
+                case ((uint32_t) pow(2, 26)): 
+                    m_mcfault = "EEPROM Update Req";
+                    break;
+                case ((uint32_t) pow(2, 27)):
+                    m_mcfault = "Reserved";
+                    break;
+                case ((uint32_t) pow(2, 28)):
+                    m_mcfault = "Gate Drive Init";
+                    break;
+                case ((uint32_t) pow(2, 29)):
+                    m_mcfault = "Reserved";
+                    break;
+                case ((uint32_t) pow(2, 30)):
+                    m_mcfault = "Brake Shorted";
+                    break;
+                case ((uint32_t) pow(2, 31)):
+                    m_mcfault = "Brake Open";
+                    break;
+                default:
+                    m_mcfault = "YO WTF?";
+                    m_errormode = true;
+                    break;
             }
         } else {
-            if (fault == (uint32_t) pow(2, 0)) {
-                qfault = "Motor Overspeed";
-            } else if (fault == (uint32_t) pow(2, 1)) {
-                qfault = "Overcurrent fault";
-            }else if (fault == (uint32_t) pow(2, 2)) {
-                qfault = "Overvolt fault";
-            } else if (fault == (uint32_t) pow(2, 3)) {
-                qfault = "Inverter Overtemp";
-            } else if (fault == (uint32_t) pow(2, 4)) {
-                qfault = "Accelerator Input Shorted";
-            } else if (fault == (uint32_t) pow(2, 5)) {
-                qfault = "Accelerator Input Open";
-            } else if (fault == (uint32_t) pow(2, 6)) {
-                qfault = "Direction Command Fault";
-            } else if (fault == (uint32_t) pow(2, 7)) {
-                qfault = "Inverter Response Timeout";
-            } else if (fault == (uint32_t) pow(2, 8)) {
-                qfault = "Hardware Gate/Desaturation";
-            } else if (fault == (uint32_t) pow(2, 9)) {
-                qfault = "Hardware Overcurrent";
-            } else if (fault == (uint32_t) pow(2, 10)) {
-                qfault = "Undervolt";
-            } else if (fault == (uint32_t) pow(2, 11)) {
-                qfault = "CAN Cmd Msg Lost";
-            } else if (fault == (uint32_t) pow(2, 12)) {
-                qfault = "Motor Overtemp";
-            } else if (fault == (uint32_t) pow(2, 13)) {
-                qfault = "Reserved";
-            } else if (fault == (uint32_t) pow(2, 14)) {
-                qfault = "Reserved";
-            } else if (fault == (uint32_t) pow(2, 15)) {
-                qfault = "Reserved";
-            } else if (fault == (uint32_t) pow(2, 16)) {
-                qfault = "Brake Input Shorted";
-            } else if (fault == (uint32_t) pow(2, 17)) {
-                qfault = "Brake Input Open";
-            } else if (fault == (uint32_t) pow(2, 18)) {
-                qfault = "Module A Overtemp";
-            } else if (fault == (uint32_t) pow(2, 19)) {
-                qfault = "Module B Overtemp";
-            } else if (fault == (uint32_t) pow(2, 20)) {
-                qfault = "Module C Overtemp";
-            } else if (fault == (uint32_t) pow(2, 21)) {
-                qfault = "PCB Overtemp";
-            } else if (fault == (uint32_t) pow(2, 22)) {
-                qfault = "GDB1 Overtemp";
-            } else if (fault == (uint32_t) pow(2, 23)) {
-                qfault = "GDB2 Overtemp";
-            } else if (fault == (uint32_t) pow(2, 24)) {
-                qfault = "GDB3 Overtemp";
-            } else if (fault == (uint32_t) pow(2, 25)) {
-                qfault = "Curr Sensor fault";
-            } else if (fault == (uint32_t) pow(2, 26)) {
-                qfault = "Gate Driver Overvolt";
-            } else if (fault == (uint32_t) pow(2, 27)) {
-                qfault = "Reserved";
-            } else if (fault == (uint32_t) pow(2, 28)) {
-                qfault = "Hardware Overvolt";
-            } else if (fault == (uint32_t) pow(2, 29)) {
-                qfault = "Reserved";
-            } else if (fault == (uint32_t) pow(2, 30)) {
-                qfault = "Resolver Fault";
-            } else if (fault == (uint32_t) pow(2, 31)) {
-                qfault = "Reserved";
+            switch (fault) {
+                case ((uint32_t) pow(2, 0)):
+                    m_mcfault = "Motor Overspeed";
+                    break;
+                case ((uint32_t) pow(2, 1)):
+                    m_mcfault = "Overcurrent fault";
+                    break;
+                case ((uint32_t) pow(2, 2)):
+                    m_mcfault = "Overvolt fault";
+                    break;
+                case ((uint32_t) pow(2, 3)):
+                    m_mcfault = "Inverter Overtemp";
+                    break;
+                case ((uint32_t) pow(2, 4)):
+                    m_mcfault = "Accelerator Input Shorted";
+                    break;
+                case ((uint32_t) pow(2, 5)):
+                    m_mcfault = "Accelerator Input Open";
+                    break;
+                case ((uint32_t) pow(2, 6)):
+                    m_mcfault = "Direction Command Fault";
+                    break;
+                case ((uint32_t) pow(2, 7)):
+                    m_mcfault = "Inverter Response Timeout";
+                    break;
+                case ((uint32_t) pow(2, 8)):
+                    m_mcfault = "Hardware Gate/Desaturation";
+                    break;
+                case ((uint32_t) pow(2, 9)):
+                    m_mcfault = "Hardware Overcurrent";
+                    break;
+                case ((uint32_t) pow(2, 10)):
+                    m_mcfault = "Undervolt";
+                    break;
+                case ((uint32_t) pow(2, 11)):
+                    m_mcfault = "CAN Cmd Msg Lost";
+                    break;
+                case ((uint32_t) pow(2, 12)):
+                    m_mcfault = "Motor Overtemp";
+                    break;
+                case ((uint32_t) pow(2, 13)):
+                    m_mcfault = "Reserved";
+                    break;
+                case ((uint32_t) pow(2, 14)):
+                    m_mcfault = "Reserved";
+                    break;
+                case ((uint32_t) pow(2, 15)):
+                    m_mcfault = "Reserved";
+                    break;
+                case ((uint32_t) pow(2, 16)):
+                    m_mcfault = "Brake Input Shorted";
+                    break;
+                case ((uint32_t) pow(2, 17)):
+                    m_mcfault = "Brake Input Open";
+                    break;
+                case ((uint32_t) pow(2, 18)):
+                    m_mcfault = "Module A Overtemp";
+                    break;
+                case ((uint32_t) pow(2, 19)):
+                    m_mcfault = "Module B Overtemp";
+                    break;
+                case ((uint32_t) pow(2, 20)):
+                    m_mcfault = "Module C Overtemp";
+                    break;
+                case ((uint32_t) pow(2, 21)):
+                    m_mcfault = "PCB Overtemp";
+                    break;
+                case ((uint32_t) pow(2, 22)):
+                    m_mcfault = "GDB1 Overtemp";
+                    break;
+                case ((uint32_t) pow(2, 23)):
+                    m_mcfault = "GDB2 Overtemp";
+                    break;
+                case ((uint32_t) pow(2, 24)):
+                    m_mcfault = "GDB3 Overtemp";
+                    break;
+                case ((uint32_t) pow(2, 25)):
+                    m_mcfault = "Curr Sensor fault";
+                    break;
+                case ((uint32_t) pow(2, 26)):
+                    m_mcfault = "Gate Driver Overvolt";
+                    break;
+                case ((uint32_t) pow(2, 27)):
+                    m_mcfault = "Reserved";
+                    break;
+                case ((uint32_t) pow(2, 28)):
+                    m_mcfault = "Hardware Overvolt";
+                    break;
+                case ((uint32_t) pow(2, 29)):
+                    m_mcfault = "Reserved";
+                    break;
+                case ((uint32_t) pow(2, 30)):
+                    m_mcfault = "Resolver Fault";
+                    break;
+                case ((uint32_t) pow(2, 31)):
+                    m_mcfault = "Reserved";
+                    break;
+                default:
+                    m_mcfault = "YO WTF?";
+                    m_errormode = true;
+                    break;
             }
         }
-
-        if (m_mcfault != qfault) {
-            m_mcfault = qfault;
-            emit mcfaultChanged();
-        }
+        prevfault = fault;
+        emit mcfaultChanged();
+        emit errormodeChanged();
     }
 
     void Variables::setpacktemp(int temp) {
@@ -411,10 +564,10 @@ namespace dashboard
         }
     }
 
-    void Variables::setaccum_power(double power) {
-        if (m_accum_power != power) {
-            m_accum_power = power;
-            emit accum_powerChanged();
+    void Variables::setaccumpower(double power) {
+        if (m_accumpower != power) {
+            m_accumpower = power;
+            emit accumpowerChanged();
         }
     }
 
@@ -426,44 +579,80 @@ namespace dashboard
     }
 
     void Variables::settorquelimit(int limit) {
-        if (m_torquelimit >= limit+5 || m_torquelimit <= limit-5) {
+        if (m_torquelimit >= limit+2 || m_torquelimit <= limit-2) {
             m_torquelimit = limit;
-            showEventPopUp(1);
+            if (m_torquelimit >= prev_knob1_val+20 || m_torquelimit <= prev_knob1_val-20) {
+                showEventPopUp(1);
+            }
             emit torquelimitChanged();
         }
     }
 
     void Variables::setlaunchcontrol(int param) {
-        if (m_launchcontrol >= param+5 || m_launchcontrol <= param-5) {
+        if (m_launchcontrol >= param+2 || m_launchcontrol <= param-2) {
             m_launchcontrol = param;
-            showEventPopUp(2);
+            if (m_launchcontrol >= prev_knob2_val+20 || m_launchcontrol <= prev_knob2_val-20) {
+                showEventPopUp(2);
+            }
             emit launchcontrolChanged();
         }
     }
 
     void Variables::showEventPopUp(int which) {
-        if (m_whichPopupVisible != which) {
-            if (which == 0 && prev_vehicle_state != vehiclestate()) {
-                prev_vehicle_state = vehiclestate();
-                m_whichPopupVisible = which;
-                emit whichPopupVisibleChanged();
-            }
-            if (which == 1 && prev_knob1_val != torquelimit()) {
-                prev_knob1_val = torquelimit();
-                m_whichPopupVisible = which;
-                emit whichPopupVisibleChanged();
-            }
-            if (which == 2 && prev_knob2_val != launchcontrol()) {
-                prev_knob2_val = launchcontrol();
-                m_whichPopupVisible = which;
-                emit whichPopupVisibleChanged();
-            }
+        switch (which) {
+            case 0:
+                if (!m_faultPopupVisible) {
+                    m_faultPopupVisible = true;
+                    hidePopup(1);
+                    hidePopup(2);
+                    emit faultPopupVisibleChanged();
+                    break;
+                }
+            
+            case 1:
+                if (!m_torquelimitPopupVisible && !m_faultPopupVisible) {
+                    m_torquelimitPopupVisible = true;
+                    prev_knob1_val = torquelimit();
+                    hidePopup(2);
+                    emit torquelimitPopupVisibleChanged();
+                    break;
+                }
+
+            case 2:
+                if (!m_launchcontrolPopupVisible && !m_faultPopupVisible) {
+                    m_launchcontrolPopupVisible = true;
+                    prev_knob2_val = launchcontrol();
+                    hidePopup(1);
+                    emit launchcontrolPopupVisibleChanged();
+                    break;
+                }
         }
     }
-    void Variables::hidePopup() {
-        if (m_whichPopupVisible != -1) {
-            m_whichPopupVisible = -1;
-            emit whichPopupVisibleChanged();
+    void Variables::hidePopup(int which) {
+        switch (which) {
+            case 0:
+                if (m_faultPopupVisible) {
+                    m_faultPopupVisible = false;
+                    prev_vehicle_state = vehiclestate();
+                    emit faultPopupVisibleChanged();
+                    break;
+                }
+            
+            case 1:
+                if (m_torquelimitPopupVisible) {
+                    m_torquelimitPopupVisible = false;
+                    prev_knob1_val = torquelimit();
+                    emit torquelimitPopupVisibleChanged();
+                    break;
+                }
+
+            case 2:
+                if (m_launchcontrolPopupVisible) {
+                    m_launchcontrolPopupVisible = false;
+                    prev_knob2_val = launchcontrol();
+                    emit launchcontrolPopupVisibleChanged();
+                    break;
+                }
         }
     }
 
@@ -480,6 +669,13 @@ namespace dashboard
             emit dashboardpageChanged();
         }
     } 
+
+    void Variables::setloggerindicator(bool status) {
+        if (m_loggerindicator != status) {
+            m_loggerindicator = status;
+            emit loggerindicatorChanged();
+        }
+    }
 /* LAPTIME TO ADD
     // private xsens functions
 

@@ -9,8 +9,7 @@ Window {
     // size of the dashboard but will be unused if we set fullscreen
     width: 800 
     height: 480
-    // need to implement when to be full screen
-    visibility: Window.FullScreen
+    // visibility: Window.FullScreen
     Shortcut {
         sequences: ["Escape"]
         onActivated: {
@@ -36,11 +35,13 @@ Window {
     property string blue: "#6fb4ff"
     property string pink: "#FF10F0"
 
+    property string typeface: (!Data.errormode) ? "Helvetica" : "Piboto"
+
     Loader {
         id: pageLoader
         anchors.fill: parent
-        // source: mainpage.pages[mainpage.currPage] 
-        source: Data.dashboardpage
+        source: mainpage.pages[mainpage.currPage] 
+        // source: Data.dashboardpage
     } 
 
     Loader {

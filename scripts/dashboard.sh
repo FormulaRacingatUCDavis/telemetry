@@ -1,21 +1,27 @@
 #!/bin/bash
+set -e
 
-# Display GUI to LCD screen
-export DISPLAY=:0
-for i in {1..20}; do
-    if [ -S /tmp/.X11-unix/X0 ]; then
-        echo "Display ready"
-        break
-    fi
-    echo "Waiting for display"
-    sleep 2
-done
+cd ../dashboard
 
-# Run dashboard if display available, else fallback
-cd /home/frucd/Raspi-TelemHost-Firmware
-if [ -S /tmp/.X11-unix/X0 ]; then
-    echo "Starting dashboard"
-    ./dashboard/build/driver_dashboard
-else
-    echo "No display found"
-fi
+# removing container if exists
+docker rm -f driver-dashboard vcan-network 2>/dev/null || true
+# building dashboard
+docker build -t driver-dashboard .
+
+# creating network for to connect to mosquitto
+TELEMTRY_NETWORK_NAME="raspi-telemhost-firmware_default"
+
+# enable dashboard to display
+export DISPLAY=:1
+xhost +SI:localuser:root
+
+# runs dashboard
+docker run --rm -it \
+  --network host \
+  -e DISPLAY=$DISPLAY \
+  -e QT_QPA_PLATFORM=xcb \
+  -e QT_QUICK_BACKEND=software \
+  -v /tmp/.X11-unix:/tmp/.X11-unix:rw \
+  -v "${XAUTHORITY:-$HOME/.Xauthority}:/root/.Xauthority:rw" \
+  --name driver-dashboard \
+  driver-dashboard

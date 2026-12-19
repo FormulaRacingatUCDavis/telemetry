@@ -5,6 +5,7 @@
 #include <linux/can.h>
 #include <linux/can/raw.h>
 #include <unistd.h>
+#include <cmath>
 
 #include "daq.h"
 #include "fe13_db.h"
@@ -19,7 +20,7 @@ namespace dashboard
 
         mCanSock = socket(PF_CAN, SOCK_RAW, CAN_RAW);
 
-        strncpy(ifr.ifr_name, "can0", IFNAMSIZ - 1);
+        strncpy(ifr.ifr_name, "vcan0", IFNAMSIZ - 1);
         ioctl(mCanSock, SIOCGIFINDEX, &ifr);
 
         addr.can_family = AF_CAN;
@@ -113,7 +114,7 @@ namespace dashboard
                 // accumulator power not there yet
                 struct fe13_db_mcac_power_t acc_power_msg;
                 fe13_db_mcac_power_unpack(&acc_power_msg, frame.data, frame.can_dlc);
-                variable_instance->setaccum_power(
+                variable_instance->setaccumpower(
                     fe13_db_mcac_power_motor_power_decode(acc_power_msg.acc_power)
                 );
                 break;
@@ -167,8 +168,8 @@ namespace dashboard
             case 0x0A5: // 165 M165_Motor_Position_Info
                 struct cm200_db_m165_motor_position_info_t motor_pos_msg;
                 cm200_db_m165_motor_position_info_unpack(&motor_pos_msg, frame.data, frame.can_dlc);
-                variable_instance->setmph(
-                    cm200_db_m165_motor_position_info_inv_motor_speed_decode(motor_pos_msg.inv_motor_speed * 0.016349)
+                variable_instance->setmph(std::abs(
+                    cm200_db_m165_motor_position_info_inv_motor_speed_decode(motor_pos_msg.inv_motor_speed * 0.016349))
                 ); // = rpm * (60 * pi * Tire Diameter) / (Final Drive Ratio * 63360)
                 break; 
 

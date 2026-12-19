@@ -48,7 +48,7 @@ namespace dashboard
 
         Q_PROPERTY(int motortemp READ motortemp NOTIFY motortempChanged)
 
-        Q_PROPERTY(double accum_power READ accum_power NOTIFY accum_powerChanged)
+        Q_PROPERTY(double accumpower READ accumpower NOTIFY accumpowerChanged)
 
         Q_PROPERTY(int overtake READ overtake NOTIFY overtakeChanged)
 
@@ -56,9 +56,18 @@ namespace dashboard
 
         Q_PROPERTY(int launchcontrol READ launchcontrol NOTIFY launchcontrolChanged)
 
-        Q_PROPERTY(int whichPopupVisible READ whichPopupVisible NOTIFY whichPopupVisibleChanged)
+        Q_PROPERTY(int torquelimitPopupVisible READ torquelimitPopupVisible NOTIFY torquelimitPopupVisibleChanged)
+
+        Q_PROPERTY(int launchcontrolPopupVisible READ launchcontrolPopupVisible NOTIFY launchcontrolPopupVisibleChanged)
+
+        Q_PROPERTY(int faultPopupVisible READ faultPopupVisible NOTIFY faultPopupVisibleChanged)
 
         Q_PROPERTY(QString dashboardpage READ dashboardpage NOTIFY dashboardpageChanged)
+
+        Q_PROPERTY(bool loggerindicator READ loggerindicator NOTIFY loggerindicatorChanged)
+
+        Q_PROPERTY(bool errormode READ errormode NOTIFY errormodeChanged)
+
 /* LAPTIME TO ADD
         Q_PROPERTY(double curr_lap_time READ curr_lap_time NOTIFY curr_lap_timeChanged)
 
@@ -98,7 +107,7 @@ namespace dashboard
         
         int motortemp();
 
-        double accum_power();
+        double accumpower();
 
         int overtake();
 
@@ -106,9 +115,18 @@ namespace dashboard
 
         int launchcontrol();
 
-        int whichPopupVisible();
+        bool torquelimitPopupVisible();
+
+        bool launchcontrolPopupVisible();
+
+        bool faultPopupVisible();
 
         QString dashboardpage();
+
+        bool loggerindicator();
+
+        bool errormode();
+
 /* LAPTIME TO ADD
         double curr_lap_time();
 
@@ -119,36 +137,38 @@ namespace dashboard
 
 
         // setter functions
-       void setmph(int speed);
+        void setmph(int speed);
 
-       void setvehiclestate(int state, bool bms);
+        void setvehiclestate(int state, bool bms);
 
-       void setsoc(int charge);
+        void setsoc(int charge);
 
-       void setmctemp(int tempA, int tempB, int tempC);
+        void setmctemp(int tempA, int tempB, int tempC);
 
-       void setglvv(double volt);
+        void setglvv(double volt);
 
-       void setshutdowncircuit(std::string flippedswitch);
+        void setshutdowncircuit(std::string flippedswitch);
 
-       void setmcfault(uint32_t faultid, bool post);
+        void setmcfault(uint32_t faultid, bool post);
 
-       void setpacktemp(int temp);
+        void setpacktemp(int temp);
 
-       void setmotortemp(int temp);
+        void setmotortemp(int temp);
 
-       void setaccum_power(double power);
+        void setaccumpower(double power);
 
-       void setovertake(int status);
+        void setovertake(int status);
 
-       void settorquelimit(int limit);
+        void settorquelimit(int limit);
 
-       void setlaunchcontrol(int param);
+        void setlaunchcontrol(int param);
 
         void showEventPopUp(int which);
-        Q_INVOKABLE void hidePopup();
+        Q_INVOKABLE void hidePopup(int which);
 
         void setdashboardpage(int page);
+
+        void setloggerindicator(bool status);
 
 /* LAPTIME TO ADD
         // public xsens functions
@@ -185,7 +205,7 @@ namespace dashboard
 
         void motortempChanged();
 
-        void accum_powerChanged();
+        void accumpowerChanged();
 
         void overtakeChanged();
     
@@ -193,15 +213,25 @@ namespace dashboard
 
         void launchcontrolChanged();
 
-        void whichPopupVisibleChanged();
+        void torquelimitPopupVisibleChanged();
+
+        void launchcontrolPopupVisibleChanged();
+
+        void faultPopupVisibleChanged();
 
         void dashboardpageChanged();
 
+        void loggerindicatorChanged();
+
+        void errormodeChanged();
+
+/* LAPTIME TO ADD      
         void curr_lap_timeChanged();
         
         void best_lap_timeChanged();
 
         void prev_lap_timeChanged();
+*/
 
 
     private:
@@ -218,8 +248,10 @@ namespace dashboard
 
         int m_mph = -1;
 
-        QString m_vehiclestate = "STARTUP";
+        QString m_vehiclestate = "";
         QString m_vehiclestate_color = green;
+        int prevstate = -1;
+        bool bms_error = false;
 
         int m_soc = -1;
 
@@ -232,12 +264,13 @@ namespace dashboard
         QString m_shutdowncircuit = "";
 
         QString m_mcfault = "";
+        uint32_t prevfault = -1;
 
         int m_packtemp = -1;
 
         int m_motortemp = -1;
 
-        double m_accum_power =  -1;
+        double m_accumpower =  -1;
 
         int m_overtake = 0;
 
@@ -245,16 +278,20 @@ namespace dashboard
 
         int m_launchcontrol = 0;
 
-        int m_whichPopupVisible = -1;
-        // -1 no flashscreens
-        // 0 state
-        // 1 knob1
-        // 2 knob2
-        QString prev_vehicle_state = "";
+        bool m_torquelimitPopupVisible = false;        
         int prev_knob1_val = m_torquelimit;
+
+        bool m_launchcontrolPopupVisible = false;
         int prev_knob2_val = m_launchcontrol;
 
+        bool m_faultPopupVisible = false;
+        QString prev_vehicle_state = "";
+
         QString m_dashboardpage = "drive.qml";
+
+        bool m_loggerindicator = false;
+
+        bool m_errormode = false;
 
 /* LAPTIME TO ADD
         // xsens variables
