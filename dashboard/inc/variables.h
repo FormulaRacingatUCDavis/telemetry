@@ -251,6 +251,7 @@ namespace dashboard
         QString m_vehiclestate = "";
         QString m_vehiclestate_color = green;
         int prevstate = -1;
+        bool bms_error = false;
 
         int m_soc = -1;
 

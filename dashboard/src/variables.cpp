@@ -136,7 +136,7 @@ namespace dashboard
 
         m_errormode = false;
 
-        if (bms == false) {
+        if (bms == false && !bms_error) {
             switch (state) {
                 case 0:
                     m_vehiclestate = "LV";
@@ -214,6 +214,7 @@ namespace dashboard
                     showEventPopUp(0);
                     break;
                 default:
+                    std::cout << "bms false" << state << std::endl;
                     m_vehiclestate = "YO WTF?";
                     m_vehiclestate_color = red;
                     m_errormode = true;
@@ -222,6 +223,17 @@ namespace dashboard
             }
         }
         if (bms == true) {
+            if (state == 0) {
+                if (bms_error) {
+                    bms_error = false;
+
+                } else {
+                return;
+                }
+
+            }
+            bms_error = true;
+        
             switch (state) {
                 case 2:
                     m_vehiclestate = "BMS TEMP OVER";
@@ -259,6 +271,7 @@ namespace dashboard
                     showEventPopUp(0);
                     break;
                 default:
+                    std::cout << "bms true" << state << std::endl;
                     m_vehiclestate = "YO WTF?";
                     m_vehiclestate_color = red;
                     m_errormode = true;
